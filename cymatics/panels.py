@@ -72,7 +72,7 @@ def _help(layout, settings, key):
         col.label(text=line, icon="INFO" if i == 0 else "BLANK1")
 
 
-class CAPanel:
+class CymaticsPanel:
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = CATEGORY
@@ -80,7 +80,7 @@ class CAPanel:
 
 # ------------------------------------------------------------ mise en place
 
-class CYM_PT_main(CAPanel, Panel):
+class CYM_PT_main(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_main"
     bl_label = " "
 
@@ -132,7 +132,7 @@ class CYM_PT_main(CAPanel, Panel):
         row.prop(st, "show_help", text="", icon="QUESTION", toggle=True)
 
 
-class CYM_PT_surface(CAPanel, Panel):
+class CYM_PT_surface(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_surface"
     bl_label = " "
     bl_options = {"DEFAULT_CLOSED"}
@@ -170,7 +170,7 @@ class CYM_PT_surface(CAPanel, Panel):
 
 # --------------------------------------------------------------- etage image
 
-class CYM_PT_grade(CAPanel, Panel):
+class CYM_PT_grade(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_grade"
     bl_label = " "
 
@@ -244,7 +244,7 @@ class CYM_PT_grade(CAPanel, Panel):
         _help(box, st, "help.debug")
 
 
-class CYM_PT_presets(CAPanel, Panel):
+class CYM_PT_presets(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_presets"
     bl_label = " "
     bl_options = {"DEFAULT_CLOSED"}
@@ -270,7 +270,7 @@ class CYM_PT_presets(CAPanel, Panel):
                          icon="FILE_BLANK")
 
 
-class CYM_PT_preview(CAPanel, Panel):
+class CYM_PT_preview(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_preview"
     bl_label = " "
     bl_options = {"DEFAULT_CLOSED"}
@@ -360,7 +360,7 @@ def _make_stage_panel(stage, index):
         "draw_header_preset": _draw_stage_header_preset,
         "poll": classmethod(lambda cls, context: grade.tree() is not None),
     }
-    return type("CYM_PT_stage_" + stage.key, (CAPanel, Panel), namespace)
+    return type("CYM_PT_stage_" + stage.key, (CymaticsPanel, Panel), namespace)
 
 
 STAGE_PANELS = tuple(_make_stage_panel(s, i)
@@ -370,7 +370,7 @@ STAGE_PANELS = tuple(_make_stage_panel(s, i)
 
 # ------------------------------------------------------------------- ciel
 
-class CYM_PT_sky(CAPanel, Panel):
+class CYM_PT_sky(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_sky"
     bl_label = " "
 
@@ -448,7 +448,7 @@ def _make_sky_panel(section, index):
         "draw_header": _draw_sky_header,
         "poll": classmethod(lambda cls, context: sky.world() is not None),
     }
-    return type("CYM_PT_sky_" + section.key, (CAPanel, Panel), namespace)
+    return type("CYM_PT_sky_" + section.key, (CymaticsPanel, Panel), namespace)
 
 
 SKY_PANELS = tuple(_make_sky_panel(s, i)
@@ -459,7 +459,7 @@ SKY_PANELS = tuple(_make_sky_panel(s, i)
 
 # ----------------------------------------------------------------- camera
 
-class CYM_PT_camera(CAPanel, Panel):
+class CYM_PT_camera(CymaticsPanel, Panel):
     bl_idname = "CYM_PT_camera"
     bl_label = " "
     bl_options = {"DEFAULT_CLOSED"}

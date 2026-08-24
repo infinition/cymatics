@@ -27,6 +27,27 @@ def check(label, cond, detail=""):
         FAIL.append(label)
 
 
+
+def skip(label, reason):
+    print("  SKIP " + label + " | " + reason)
+
+
+def gpu_available():
+    """Vrai si le rendu peut s'executer sans faire tomber le processus.
+
+    EEVEE a besoin d'un contexte GPU. Sous Linux sans libEGL, l'appel au
+    rendu se termine par un abandon du processus, pas par une exception:
+    impossible de le rattraper, donc on ne l'appelle pas.
+    """
+    import ctypes.util
+
+    if os.environ.get("CYM_NO_RENDER"):
+        return False
+    if sys.platform.startswith("linux"):
+        return ctypes.util.find_library("EGL") is not None
+    return True
+
+
 def section(name):
     print("\n=== %s ===" % name)
 
@@ -143,19 +164,22 @@ try:
     check("hors champ assombri", cam.data.show_passepartout)
 
     section("rendu du mode")
-    scene.render.resolution_x = 200
-    scene.render.resolution_y = 140
-    scene.render.filepath = os.path.join(os.environ.get("TEMP", "."),
-                                         "ca_engine_test")
-    scene.render.image_settings.file_format = "PNG"
-    st.engine = "wow_ingame"
-    bpy.ops.cym.engine_apply()
-    bpy.ops.render.render(write_still=True)
-    path = scene.render.filepath + ".png"
-    check("rendu du mode moteur",
-          os.path.isfile(path) and os.path.getsize(path) > 0)
+    if not gpu_available():
+        skip("rendu du mode moteur", "pas de contexte GPU sur cette machine")
+    else:
+        scene.render.resolution_x = 200
+        scene.render.resolution_y = 140
+        scene.render.filepath = os.path.join(os.environ.get("TEMP", "."),
+                                             "ca_engine_test")
+        scene.render.image_settings.file_format = "PNG"
+        st.engine = "wow_ingame"
+        bpy.ops.cym.engine_apply()
+        bpy.ops.render.render(write_still=True)
+        path = scene.render.filepath + ".png"
+        check("rendu du mode moteur",
+              os.path.isfile(path) and os.path.getsize(path) > 0)
 
-    cymatics.unregister()
+        cymatics.unregister()
 
 except Exception:
     traceback.print_exc()

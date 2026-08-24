@@ -25,6 +25,27 @@ def check(label, cond, detail=""):
         FAIL.append(label)
 
 
+
+def skip(label, reason):
+    print("  SKIP " + label + " | " + reason)
+
+
+def gpu_available():
+    """Vrai si le rendu peut s'executer sans faire tomber le processus.
+
+    EEVEE a besoin d'un contexte GPU. Sous Linux sans libEGL, l'appel au
+    rendu se termine par un abandon du processus, pas par une exception:
+    impossible de le rattraper, donc on ne l'appelle pas.
+    """
+    import ctypes.util
+
+    if os.environ.get("CYM_NO_RENDER"):
+        return False
+    if sys.platform.startswith("linux"):
+        return ctypes.util.find_library("EGL") is not None
+    return True
+
+
 def section(name):
     print("\n=== %s ===" % name)
 
@@ -313,17 +334,20 @@ try:
     check("push_all avec globaux", True)
 
     section("rendu")
-    scene.render.resolution_x = 160
-    scene.render.resolution_y = 120
-    scene.render.filepath = os.path.join(os.environ.get("TEMP", "."), "ca_test_render")
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [
-        i.identifier for i in scene.bl_rna.properties["render"].fixed_type.
-        bl_rna.properties["engine"].enum_items] else scene.render.engine
-    bpy.ops.render.render(write_still=True)
-    out = scene.render.filepath + ".png"
-    check("rendu complet avec l'etage", os.path.isfile(out) and os.path.getsize(out) > 0,
-          "%s octets" % (os.path.getsize(out) if os.path.isfile(out) else 0))
+    if not gpu_available():
+        skip("rendu complet avec l'etage", "pas de contexte GPU sur cette machine")
+    else:
+        scene.render.resolution_x = 160
+        scene.render.resolution_y = 120
+        scene.render.filepath = os.path.join(os.environ.get("TEMP", "."), "ca_test_render")
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [
+            i.identifier for i in scene.bl_rna.properties["render"].fixed_type.
+            bl_rna.properties["engine"].enum_items] else scene.render.engine
+        bpy.ops.render.render(write_still=True)
+        out = scene.render.filepath + ".png"
+        check("rendu complet avec l'etage", os.path.isfile(out) and os.path.getsize(out) > 0,
+              "%s octets" % (os.path.getsize(out) if os.path.isfile(out) else 0))
 
     section("i18n")
     from cymatics import i18n

@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <img alt="Blender 4.2+" src="https://img.shields.io/badge/Blender-4.2%2B-orange">
+  <img alt="Blender 5.0+" src="https://img.shields.io/badge/Blender-5.0%2B-orange">
   <a href="../../actions/workflows/ci.yml"><img alt="CI" src="../../actions/workflows/ci.yml/badge.svg"></a>
   <a href="../../releases/latest"><img alt="Derniere version" src="https://img.shields.io/github/v/release/infinition/cymatics?display_name=tag"></a>
 </p>
@@ -35,7 +35,7 @@ Quatre etages, et c'est leur combinaison qui fait le rendu:
 | Camera | ce qui est dans le cadre, et ce qui y est net | la camera de la scene |
 
 Interface en **francais et anglais**, changeable depuis l'en tete du
-panneau. Blender 4.2 ou plus recent. Developpe et teste sous Blender 5.2 LTS.
+panneau. Blender 5.0 ou plus recent. Developpe et teste sous Blender 5.2 LTS.
 
 ---
 
@@ -377,8 +377,8 @@ se desynchroniser, parce qu'aucun des trois n'a de liste a lui.
 
 ### Ecrire pour plusieurs versions de Blender
 
-Le compositeur a change de noms de noeuds et de formes de sockets entre 4.2
-et 5.x. Tout passe donc par des acces tolerants: `_new()` essaie plusieurs
+Le compositeur a change de noms de noeuds et de formes de sockets au fil
+de la serie 5.x. Tout passe donc par des acces tolerants: `_new()` essaie plusieurs
 types et renvoie None, `_seti()` ecrit dans un socket ou a defaut dans une
 propriete, `_link()` renvoie False si le socket n'existe pas. Un noeud absent
 laisse son etage passer l'image au lieu de faire echouer la construction
@@ -418,7 +418,7 @@ blender --background --factory-startup --python tests/test_i18n.py
 ```
 
 Chaque suite sort en code non nul des la premiere rupture, donc elles
-servent aussi d'etapes de CI. La CI les passe sous Blender 4.2 et 5.2.
+servent aussi d'etapes de CI. La CI les passe sous Blender 5.0 et 5.2.
 
 ---
 

@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <img alt="Blender 4.2+" src="https://img.shields.io/badge/Blender-4.2%2B-orange">
+  <img alt="Blender 5.0+" src="https://img.shields.io/badge/Blender-5.0%2B-orange">
   <a href="../../actions/workflows/ci.yml"><img alt="CI" src="../../actions/workflows/ci.yml/badge.svg"></a>
   <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/infinition/cymatics?display_name=tag"></a>
 </p>
@@ -35,7 +35,7 @@ Four stages, and it is the combination that makes the render:
 | Camera | what is in frame, and how much of it is sharp | the scene camera |
 
 Interface in **English and French**, switchable from the panel header.
-Blender 4.2 or newer. Developed and tested against Blender 5.2 LTS.
+Blender 5.0 or newer. Developed and tested against Blender 5.2 LTS.
 
 ---
 
@@ -413,7 +413,7 @@ blender --background --factory-startup --python tests/test_i18n.py
 ```
 
 Each suite exits non zero on the first failure, so they double as CI steps.
-CI runs them against Blender 4.2 and 5.2.
+CI runs them against Blender 5.0 and 5.2.
 
 ---
 

@@ -27,6 +27,27 @@ def check(label, cond, detail=""):
         FAIL.append(label)
 
 
+
+def skip(label, reason):
+    print("  SKIP " + label + " | " + reason)
+
+
+def gpu_available():
+    """Vrai si le rendu peut s'executer sans faire tomber le processus.
+
+    EEVEE a besoin d'un contexte GPU. Sous Linux sans libEGL, l'appel au
+    rendu se termine par un abandon du processus, pas par une exception:
+    impossible de le rattraper, donc on ne l'appelle pas.
+    """
+    import ctypes.util
+
+    if os.environ.get("CYM_NO_RENDER"):
+        return False
+    if sys.platform.startswith("linux"):
+        return ctypes.util.find_library("EGL") is not None
+    return True
+
+
 def section(name):
     print("\n=== %s ===" % name)
 
@@ -167,24 +188,27 @@ try:
     check("oneclick avec ciel", True)
 
     section("rendu")
-    bpy.ops.mesh.primitive_uv_sphere_add(location=(0, 0, 1))
-    obj = bpy.context.object
-    mat2 = bpy.data.materials.new("T")
-    mat2.use_nodes = True
-    obj.data.materials.append(mat2)
-    shader.build_group()
-    shader.stylize_material(mat2, "arctic_night", "stone")
-    bpy.ops.object.camera_add(location=(0, -9, 2), rotation=(1.35, 0, 0))
-    scene.camera = bpy.context.object
-    scene.render.resolution_x = 200
-    scene.render.resolution_y = 140
-    scene.render.filepath = os.path.join(os.environ.get("TEMP", "."),
-                                         "ca_sky_test")
-    scene.render.image_settings.file_format = "PNG"
-    bpy.ops.render.render(write_still=True)
-    path = scene.render.filepath + ".png"
-    check("rendu avec ciel et sol", os.path.isfile(path)
-          and os.path.getsize(path) > 0)
+    if not gpu_available():
+        skip("rendu avec ciel et sol", "pas de contexte GPU sur cette machine")
+    else:
+        bpy.ops.mesh.primitive_uv_sphere_add(location=(0, 0, 1))
+        obj = bpy.context.object
+        mat2 = bpy.data.materials.new("T")
+        mat2.use_nodes = True
+        obj.data.materials.append(mat2)
+        shader.build_group()
+        shader.stylize_material(mat2, "arctic_night", "stone")
+        bpy.ops.object.camera_add(location=(0, -9, 2), rotation=(1.35, 0, 0))
+        scene.camera = bpy.context.object
+        scene.render.resolution_x = 200
+        scene.render.resolution_y = 140
+        scene.render.filepath = os.path.join(os.environ.get("TEMP", "."),
+                                             "ca_sky_test")
+        scene.render.image_settings.file_format = "PNG"
+        bpy.ops.render.render(write_still=True)
+        path = scene.render.filepath + ".png"
+        check("rendu avec ciel et sol", os.path.isfile(path)
+              and os.path.getsize(path) > 0)
 
     section("suppression")
     sky.delete_sky()

@@ -29,7 +29,7 @@ bl_info = {
     "name": "Cymatics",
     "author": "infinition",
     "version": (1, 0, 0),
-    "blender": (4, 2, 0),
+    "blender": (5, 0, 0),
     "location": "View3D > Sidebar > Cymatics",
     "description": "Stylized concept art direction: NPR surface shader, "
                    "fourteen stage compositing chain, sky and camera",

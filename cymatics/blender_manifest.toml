@@ -9,7 +9,7 @@ maintainer = "infinition"
 type = "add-on"
 tags = ["Material", "Render", "Compositing", "Lighting", "3D View"]
 
-blender_version_min = "4.2.0"
+blender_version_min = "5.0.0"
 
 license = ["SPDX:GPL-3.0-or-later"]
 

@@ -271,7 +271,7 @@ def _mask_source_items(self, context):
 
 # ------------------------------------------------------------- groupe racine
 
-class CAConceptSettings(PropertyGroup):
+class CymaticsSettings(PropertyGroup):
     """Reglages de la scene. Les etages vivent dans des sous groupes."""
 
     language: EnumProperty(
@@ -393,11 +393,11 @@ class CAConceptSettings(PropertyGroup):
 # Les pointeurs d'etage sont ajoutes apres coup: le nom de chaque sous
 # groupe depend de la table, on ne peut pas les ecrire dans le corps de la
 # classe sans les dupliquer.
-CAConceptSettings.__annotations__.update({
+CymaticsSettings.__annotations__.update({
     stage_attr(s.key): PointerProperty(type=cls)
     for s, cls in zip(P.STAGES, STAGE_CLASSES)
 })
-CAConceptSettings.__annotations__.update({
+CymaticsSettings.__annotations__.update({
     SKY_ATTR + s.key: PointerProperty(type=cls)
     for s, cls in zip(P.SKY_SECTIONS, SKY_CLASSES)
 })
@@ -587,13 +587,13 @@ def reset_stage(scene, key):
 
 # ------------------------------------------------------------ enregistrement
 
-CLASSES = STAGE_CLASSES + SKY_CLASSES + (CAConceptSettings,)
+CLASSES = STAGE_CLASSES + SKY_CLASSES + (CymaticsSettings,)
 
 
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
-    bpy.types.Scene.cym_settings = PointerProperty(type=CAConceptSettings)
+    bpy.types.Scene.cym_settings = PointerProperty(type=CymaticsSettings)
 
 
 def unregister():
