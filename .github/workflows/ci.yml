@@ -15,18 +15,15 @@ permissions:
   contents: read
 
 env:
-  # L'add-on declare blender_version_min 5.0.0. Les deux bouts de la plage
-  # annoncee sont exerces, plus 4.5 qui sert a situer le plancher reel:
-  # tant qu'il echoue, la borne reste ou elle est.
+  # L'add-on declare blender_version_min 5.0.0, et les deux bouts de la
+  # plage annoncee sont exerces. 4.5 a ete essaye et refuse: le compositeur
+  # y est un autre systeme, ce n'est pas une question de details a corriger.
   BLENDER_DOWNLOAD: https://download.blender.org/release
 
 jobs:
   test:
     name: Blender ${{ matrix.blender }}
     runs-on: ubuntu-latest
-    # Une version exploratoire ne doit pas faire rougir la CI: elle est la
-    # pour dire si le plancher annonce peut descendre, pas pour bloquer.
-    continue-on-error: ${{ matrix.optional || false }}
     strategy:
       fail-fast: false
       matrix:
@@ -35,9 +32,6 @@ jobs:
             series: 'Blender5.2'
           - blender: '5.0.1'
             series: 'Blender5.0'
-          - blender: '4.5.9'
-            series: 'Blender4.5'
-            optional: true
 
     steps:
       - uses: actions/checkout@v4

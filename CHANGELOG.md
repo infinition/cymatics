@@ -7,7 +7,11 @@ uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 ## [1.0.0] - 2026-08-25
 
 First public release. Developed and verified against Blender 5.2 LTS, with
-CI running the suites on Blender 4.2 as well.
+CI running the suites on Blender 5.0 as well.
+
+Blender 4.5 was tried and does not work: its compositor is a different
+system, and the noise node still calls its output Fac there. The declared
+minimum is 5.0, which is verified rather than assumed.
 
 ### Surface shader
 
