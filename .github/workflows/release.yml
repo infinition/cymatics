@@ -99,32 +99,52 @@ jobs:
           echo "sha256=$(sha256sum "${asset}" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           ls -l dist
 
-      - name: Collect the changes since the previous tag
-        id: notes
+      # Des notes ecrites a la main quand elles existent, la liste des
+      # commits sinon. Un journal de commits decrit ce qui a bouge, pas ce
+      # que la version apporte: pour une version qui compte, le fichier
+      # versionne vaut mieux.
+      - name: Assemble the release notes
         run: |
           set -euo pipefail
-          previous=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
-          {
-            echo 'body<<RELEASE_NOTES'
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          written="docs/release-notes/${tag}.md"
+          : > release-notes.md
+
+          if [ -f "${written}" ]; then
+            echo "Using ${written}"
+            cat "${written}" >> release-notes.md
+          else
+            previous=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
             if [ -n "${previous}" ]; then
-              echo "### Changes since ${previous}"
-              echo
-              git log --no-merges --pretty='- %s' "${previous}..HEAD"
+              echo "### Changes since ${previous}" >> release-notes.md
+              echo >> release-notes.md
+              git log --no-merges --pretty='- %s' "${previous}..HEAD" \
+                >> release-notes.md
             else
-              echo '### First release'
-              echo
-              git log --no-merges --pretty='- %s' | head -n 40
+              echo '### First release' >> release-notes.md
+              echo >> release-notes.md
+              git log --no-merges --pretty='- %s' | head -n 40 \
+                >> release-notes.md
             fi
+          fi
+
+          {
+            echo
+            echo '---'
             echo
             echo '### Install'
             echo
             echo 'Blender, Edit > Preferences > Get Extensions > Install from Disk,'
-            echo 'then pick the zip below. Requires Blender 4.2 or newer.'
+            echo 'then pick the zip below. Requires Blender 5.0 or newer.'
             echo
             echo "SHA256 \`${{ steps.build.outputs.sha256 }}\`"
-            echo RELEASE_NOTES
-          } >> "$GITHUB_OUTPUT"
+          } >> release-notes.md
 
+          wc -l release-notes.md
+
+      # --notes-file plutot que --notes: le corps ne traverse plus le shell,
+      # donc ni les accents graves ni les guillemets du texte ne peuvent y
+      # etre interpretes.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,4 +153,4 @@ jobs:
           tag="${{ github.event.inputs.tag || github.ref_name }}"
           gh release create "${tag}" "${{ steps.build.outputs.asset }}" \
             --title "Cymatics ${tag}" \
-            --notes "${{ steps.notes.outputs.body }}"
+            --notes-file release-notes.md
