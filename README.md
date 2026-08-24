@@ -372,7 +372,7 @@ apart, because none of the three keeps a list of its own.
 
 ### Writing for several Blender versions
 
-The compositor changed node names and socket shapes between 4.2 and 5.x.
+The compositor changed node names and socket shapes across the 5.x series.
 Everything therefore goes through tolerant access: `_new()` tries several
 types and returns None, `_seti()` writes into a socket or falls back to a
 property, `_link()` returns False when the socket does not exist. A missing

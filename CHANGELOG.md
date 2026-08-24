@@ -108,5 +108,5 @@ minimum is 5.0, which is verified rather than assumed.
 - `params.py` holds the settings table as the single source of truth. The
   graph builder, the scene properties and the panels all read it, so none of
   them keeps a list that can drift.
-- Tolerant node access throughout, so the add-on spans Blender 4.2 to 5.x
+- Tolerant node access throughout, so the add-on spans the 5.x series
   despite the compositor's renamed nodes and reshaped sockets.
